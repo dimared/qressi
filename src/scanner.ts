@@ -1,5 +1,6 @@
 import {Capacitor} from '@capacitor/core';
 import {prepareCameraViewport} from './cameraViewport';
+import {t} from './i18n';
 import {CODE_FORMATS, type CodeFormat, type ScannedCode} from './types';
 
 export async function decodeImage(blob: Blob, background?: string): Promise<string[]> {
@@ -9,7 +10,7 @@ export async function decodeImage(blob: Blob, background?: string): Promise<stri
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const image = new Image();
       image.onload = () => resolve(image);
-      image.onerror = () => reject(new Error('Не удалось открыть изображение.'));
+      image.onerror = () => reject(new Error(t('Не удалось открыть изображение.')));
       image.src = url;
     });
     const scale = Math.min(1, 2400 / Math.max(img.naturalWidth, img.naturalHeight));
@@ -107,12 +108,12 @@ export class CameraPermissionError extends Error {}
 export async function ensureCameraPermission(): Promise<void> {
   if (!Capacitor.isNativePlatform()) return;
   if (!Capacitor.isPluginAvailable('BarcodeScanner'))
-    throw new Error('Модуль камеры недоступен. Установите полную APK приложения.');
+    throw new Error(t('Модуль камеры недоступен. Установите полную APK приложения.'));
   const {BarcodeScanner} = await import('@capacitor-mlkit/barcode-scanning');
   let {camera} = await BarcodeScanner.checkPermissions();
   if (camera !== 'granted' && camera !== 'limited') ({camera} = await BarcodeScanner.requestPermissions());
   if (camera !== 'granted' && camera !== 'limited')
-    throw new CameraPermissionError('Разрешите приложению доступ к камере в настройках Android.');
+    throw new CameraPermissionError(t('Разрешите приложению доступ к камере в настройках Android.'));
 }
 
 export async function openCameraSettings(): Promise<void> {
@@ -194,7 +195,7 @@ export async function startCamera(
       );
       listeners.push(
         await BarcodeScanner.addListener('scanError', ({message}) => {
-          if (!signal.aborted) onError(message || 'Не удалось запустить камеру.');
+          if (!signal.aborted) onError(message || t('Не удалось запустить камеру.'));
         }),
       );
       if (signal.aborted) {
@@ -243,9 +244,9 @@ export async function startCamera(
     }
   }
 
-  if (!video) throw new Error('Не удалось подготовить экран камеры. Попробуйте открыть её ещё раз.');
+  if (!video) throw new Error(t('Не удалось подготовить экран камеры. Попробуйте открыть её ещё раз.'));
   if (!navigator.mediaDevices?.getUserMedia)
-    throw new Error('Камера недоступна. Откройте приложение по HTTPS или выберите фотографию.');
+    throw new Error(t('Камера недоступна. Откройте приложение по HTTPS или выберите фотографию.'));
   const [{default: jsQR}, stream] = await Promise.all([
     import('jsqr'),
     navigator.mediaDevices.getUserMedia({
@@ -336,9 +337,9 @@ export async function startCamera(
 
 export function cameraError(error: unknown): string {
   if (error instanceof DOMException) {
-    if (error.name === 'NotAllowedError') return 'Разрешите доступ к камере или выберите фотографию.';
-    if (error.name === 'NotFoundError') return 'Камера не найдена. Можно прочитать QR из картинки.';
-    if (error.name === 'NotReadableError') return 'Камера занята другим приложением.';
+    if (error.name === 'NotAllowedError') return t('Разрешите доступ к камере или выберите фотографию.');
+    if (error.name === 'NotFoundError') return t('Камера не найдена. Можно прочитать QR из картинки.');
+    if (error.name === 'NotReadableError') return t('Камера занята другим приложением.');
   }
-  return error instanceof Error ? error.message : 'Не удалось открыть камеру.';
+  return error instanceof Error ? error.message : t('Не удалось открыть камеру.');
 }

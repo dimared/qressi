@@ -3,6 +3,7 @@ import {Button, TextInput} from '@gravity-ui/uikit';
 import {ArrowDownToLine, ArrowLeft, Clock3, FileText, Heart, Link, Search, Upload, Wifi} from 'lucide-react';
 import {useMemo, useRef, useState} from 'react';
 import {validateBackup} from './data';
+import {getLocale, t} from './i18n';
 import {saveFile} from './storage';
 import SwipeHistoryRow from './SwipeHistoryRow';
 import {LABELS, type Entry, type Notify} from './types';
@@ -50,7 +51,7 @@ export default function History({
         `qressi-backup-${new Date().toISOString().slice(0, 10)}.json`,
       );
     } catch {
-      notify('Не удалось экспортировать историю.');
+      notify(t('Не удалось экспортировать историю.'));
     } finally {
       setBusy(false);
     }
@@ -59,34 +60,34 @@ export default function History({
   async function restore(file?: File) {
     if (!file) return;
     if (file.size > 10 * 1024 * 1024) {
-      notify('Размер резервной копии не должен превышать 10 МБ.');
+      notify(t('Размер резервной копии не должен превышать 10 МБ.'));
       return;
     }
     setBusy(true);
     try {
       const imported = validateBackup(JSON.parse(await file.text()));
       await onImport(imported);
-      notify(`Восстановлено записей: ${imported.length}`);
+      notify(t('Восстановлено записей: {0}', imported.length));
     } catch (e) {
-      notify(e instanceof Error ? e.message : 'Не удалось прочитать копию.');
+      notify(e instanceof Error ? e.message : t('Не удалось прочитать копию.'));
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="page history-page" aria-label="История QR-кодов">
+    <section className="page history-page" aria-label={t('История QR-кодов')}>
       <div className="page-heading">
-        <h1>История</h1>
+        <h1>{t('История')}</h1>
       </div>
       <div className="history-toolbar">
         <TextInput
           size="xl"
           value={query}
           onUpdate={setQuery}
-          placeholder="Поиск"
+          placeholder={t('Поиск')}
           startContent={<Search className="history-search-icon" size={19} aria-hidden="true" />}
-          controlProps={{'aria-label': 'Поиск по истории'}}
+          controlProps={{'aria-label': t('Поиск по истории')}}
         />
         <div className="backup-actions">
           <Button
@@ -98,7 +99,7 @@ export default function History({
             }}
           >
             <ArrowDownToLine size={17} />{' '}
-            {Capacitor.isNativePlatform() ? 'Сохранить историю' : 'Скачать историю'}
+            {Capacitor.isNativePlatform() ? t('Сохранить историю') : t('Скачать историю')}
           </Button>
           <Button
             view="outlined"
@@ -106,7 +107,7 @@ export default function History({
             disabled={!loaded || busy}
             onClick={() => fileInput.current?.click()}
           >
-            <Upload size={17} /> Восстановить историю
+            <Upload size={17} /> {t('Восстановить историю')}
           </Button>
         </div>
         <input
@@ -120,12 +121,12 @@ export default function History({
           }}
         />
       </div>
-      <div className="history-filters" role="group" aria-label="Фильтр истории">
+      <div className="history-filters" role="group" aria-label={t('Фильтр истории')}>
         {[
-          {id: 'all', label: 'Все'},
-          {id: 'favorites', label: 'Избранное'},
-          {id: 'created', label: 'Созданные'},
-          {id: 'scanned', label: 'Сканирования'},
+          {id: 'all', label: t('Все')},
+          {id: 'favorites', label: t('Избранное')},
+          {id: 'created', label: t('Созданные')},
+          {id: 'scanned', label: t('Сканирования')},
         ].map(({id, label}) => (
           <button
             key={id}
@@ -141,20 +142,24 @@ export default function History({
       {!loaded ? (
         <div className="empty-state">
           <Clock3 size={36} />
-          <h2>Открываем историю…</h2>
+          <h2>{t('Открываем историю…')}</h2>
         </div>
       ) : !filtered.length ? (
         <div className="empty-state">
           <div className="empty-illustration">
             <Clock3 size={36} />
           </div>
-          <h2>{entries.length ? 'Пока ничего не найдено' : 'История пуста'}</h2>
-          <p>{entries.length ? 'Попробуй другой запрос или фильтр.' : 'Создайте QR или отсканируйте код.'}</p>
+          <h2>{entries.length ? t('Пока ничего не найдено') : t('История пуста')}</h2>
+          <p>
+            {entries.length
+              ? t('Попробуй другой запрос или фильтр.')
+              : t('Создайте QR или отсканируйте код.')}
+          </p>
         </div>
       ) : (
         <div className="history-list">
           <p className="swipe-instruction">
-            <ArrowLeft size={16} /> Смахните строку влево, чтобы удалить
+            <ArrowLeft size={16} /> {t('Смахните строку влево, чтобы удалить')}
           </p>
           {filtered.map((entry) => {
             const KindIcon = entry.kind === 'url' ? Link : entry.kind === 'wifi' ? Wifi : FileText;
@@ -173,16 +178,16 @@ export default function History({
                   <strong>{entry.title}</strong>
                   <span>
                     {entry.kind === 'wifi'
-                      ? 'Настройки подключения к сети'
+                      ? t('Настройки подключения к сети')
                       : entry.data.replace(/\r?\n/g, ' ').slice(0, 100)}
                   </span>
                   <small>
                     {entry.codeFormat && entry.codeFormat !== 'QR_CODE'
                       ? entry.codeFormat.replaceAll('_', ' ')
-                      : LABELS[entry.kind]}{' '}
+                      : t(LABELS[entry.kind])}{' '}
                     <i>·</i>{' '}
-                    {new Date(entry.date).toLocaleDateString('ru-RU', {day: 'numeric', month: 'short'})}{' '}
-                    <i>·</i> {entry.source === 'created' ? 'Создан' : 'Сканирован'}
+                    {new Date(entry.date).toLocaleDateString(getLocale(), {day: 'numeric', month: 'short'})}{' '}
+                    <i>·</i> {entry.source === 'created' ? t('Создан') : t('Сканирован')}
                   </small>
                 </span>
                 {entry.favorite && <Heart size={17} className="favorite-heart" fill="currentColor" />}
@@ -191,7 +196,7 @@ export default function History({
           })}
         </div>
       )}
-      <p className="history-footnote">История хранится на этом устройстве · до 1000 кодов</p>
+      <p className="history-footnote">{t('История хранится на этом устройстве · до 1000 кодов')}</p>
     </section>
   );
 }

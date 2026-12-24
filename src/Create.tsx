@@ -27,6 +27,7 @@ import {useEffect, useMemo, useRef, useState} from 'react';
 import ColorPicker from './ColorPicker';
 import {styleContrast, transparentMatte} from './colors';
 import {buildPayload, makeEntry} from './data';
+import {t} from './i18n';
 import {checkQr, makeQr} from './qr';
 import QrPreview from './QrPreview';
 import AppPicker from './AppPicker';
@@ -104,11 +105,11 @@ export default function Create({
   const disabled = !data || !!error || qrError || busy;
 
   async function prepare() {
-    if (!data || error) throw new Error(error || 'Добавьте содержимое QR.');
+    if (!data || error) throw new Error(error || t('Добавьте содержимое QR.'));
     const qr = makeQr(data, style, 1200);
     if (!(await checkQr(qr, data, style)))
       throw new Error(
-        'Не удалось прочитать этот стиль. Уменьшите логотип или выберите более контрастные цвета.',
+        t('Не удалось прочитать этот стиль. Уменьшите логотип или выберите более контрастные цвета.'),
       );
     setChecked(true);
     return qr;
@@ -122,7 +123,7 @@ export default function Create({
       if (action === 'png' || action === 'svg' || action === 'share') {
         const format = action === 'svg' ? 'svg' : 'png';
         const blob = await qr.getRawData(format);
-        if (!(blob instanceof Blob)) throw new Error('Не удалось создать файл.');
+        if (!(blob instanceof Blob)) throw new Error(t('Не удалось создать файл.'));
         const filename = `qressi-${Date.now()}.${format}`;
         if (action === 'share') await shareFile(blob, filename);
         else {
@@ -132,10 +133,10 @@ export default function Create({
         }
       } else if (action === 'save') {
         await onSave(makeEntry(data, 'created', name, style));
-        notify('QR сохранён в историю');
-      } else notify('QR успешно читается. При печати сохраняйте поля вокруг кода.');
+        notify(t('QR сохранён в историю'));
+      } else notify(t('QR успешно читается. При печати сохраняйте поля вокруг кода.'));
     } catch (e) {
-      notify(e instanceof Error ? e.message : 'Не удалось подготовить QR.');
+      notify(e instanceof Error ? e.message : t('Не удалось подготовить QR.'));
     } finally {
       setBusy(false);
       setExporting(undefined);
@@ -145,7 +146,7 @@ export default function Create({
   async function addLogo(file?: File) {
     if (!file) return;
     if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-      notify('Выберите PNG, JPEG или WebP до 5 МБ.');
+      notify(t('Выберите PNG, JPEG или WebP до 5 МБ.'));
       return;
     }
     const url = URL.createObjectURL(file);
@@ -164,7 +165,7 @@ export default function Create({
       updateStyle({logo: canvas.toDataURL('image/png'), centerText: undefined});
       setCenterMode('image');
     } catch {
-      notify('Не удалось открыть логотип.');
+      notify(t('Не удалось открыть логотип.'));
     } finally {
       URL.revokeObjectURL(url);
     }
@@ -191,18 +192,20 @@ export default function Create({
   );
 
   return (
-    <section className="page create-page" aria-label="Создать QR">
+    <section className="page create-page" aria-label={t('Создать QR')}>
       <div className="page-heading">
-        <h1>Создать QR</h1>
+        <h1>{t('Создать QR')}</h1>
         {Capacitor.getPlatform() === 'web' && (
-          <p className="hint desktop-hint">Чтобы прочитать QR, перетащите его изображение на страницу.</p>
+          <p className="hint desktop-hint">
+            {t('Чтобы прочитать QR, перетащите его изображение на страницу.')}
+          </p>
         )}
       </div>
       <div className="editor-layout">
         <section className="card content-card">
           <div className="section-label">
             <span className="step">01</span>
-            <h2>Содержимое</h2>
+            <h2>{t('Содержимое')}</h2>
             <Button
               view="flat"
               size="m"
@@ -213,25 +216,25 @@ export default function Create({
                   try {
                     const text = await readClipboard();
                     if (!text) {
-                      notify('В буфере нет текста.');
+                      notify(t('В буфере нет текста.'));
                       return;
                     }
                     if (text.length > 4000) {
-                      notify('В буфере слишком много текста для одного QR.');
+                      notify(t('В буфере слишком много текста для одного QR.'));
                       return;
                     }
                     setKind(/^https?:\/\//i.test(text.trim()) ? 'url' : 'text');
                     update('raw', text);
                   } catch {
-                    notify('Не удалось прочитать буфер. Вставьте текст в поле вручную.');
+                    notify(t('Не удалось прочитать буфер. Вставьте текст в поле вручную.'));
                   }
                 })();
               }}
             >
-              <ClipboardPaste size={16} /> Из буфера
+              <ClipboardPaste size={16} /> {t('Из буфера')}
             </Button>
           </div>
-          <div className="kind-grid" role="group" aria-label="Тип содержимого">
+          <div className="kind-grid" role="group" aria-label={t('Тип содержимого')}>
             {KINDS.map(({id, icon: Icon}) => (
               <button
                 key={id}
@@ -243,27 +246,27 @@ export default function Create({
                 }}
               >
                 <Icon size={20} />
-                <span>{LABELS[id]}</span>
+                <span>{t(LABELS[id])}</span>
               </button>
             ))}
           </div>
           {kind === 'text' ? (
             <label className="field">
-              <span>Текст</span>
+              <span>{t('Текст')}</span>
               <TextArea
                 size="xl"
                 rows={4}
                 value={values.raw || ''}
                 onUpdate={(value) => update('raw', value)}
-                placeholder="Введите текст"
-                controlProps={{'aria-label': 'Текст QR-кода', maxLength: 4000}}
+                placeholder={t('Введите текст')}
+                controlProps={{'aria-label': t('Текст QR-кода'), maxLength: 4000}}
               />
             </label>
           ) : kind === 'wifi' ? (
             <>
-              {field('ssid', 'Название сети', 'Мой уютный Wi-Fi')}
+              {field('ssid', t('Название сети'), t('Мой уютный Wi-Fi'))}
               <label className="field">
-                <span>Защита</span>
+                <span>{t('Защита')}</span>
                 <Select
                   size="xl"
                   width="max"
@@ -272,17 +275,17 @@ export default function Create({
                   options={[
                     {value: 'WPA', content: 'WPA / WPA2 / WPA3 Personal'},
                     {value: 'WEP', content: 'WEP'},
-                    {value: 'nopass', content: 'Без пароля'},
+                    {value: 'nopass', content: t('Без пароля')},
                   ]}
                 />
               </label>
-              {values.encryption !== 'nopass' && field('password', 'Пароль сети', 'Пароль', 'password')}
+              {values.encryption !== 'nopass' && field('password', t('Пароль сети'), t('Пароль'), 'password')}
             </>
           ) : kind === 'geo' ? (
             <>
               <div className="coordinate-fields">
-                {field('latitude', 'Широта', '55.751244')}
-                {field('longitude', 'Долгота', '37.618423')}
+                {field('latitude', t('Широта'), '55.751244')}
+                {field('longitude', t('Долгота'), '37.618423')}
               </div>
               <Button
                 view="outlined"
@@ -303,7 +306,9 @@ export default function Create({
                       setChecked(false);
                     } catch {
                       notify(
-                        'Не удалось определить местоположение. Проверьте разрешение и GPS или введите координаты.',
+                        t(
+                          'Не удалось определить местоположение. Проверьте разрешение и GPS или введите координаты.',
+                        ),
                       );
                     } finally {
                       setLocationBusy(false);
@@ -311,32 +316,38 @@ export default function Create({
                   })();
                 }}
               >
-                <LocateFixed size={17} /> Мои координаты
+                <LocateFixed size={17} /> {t('Мои координаты')}
               </Button>
               {locationAccuracy !== undefined && (
-                <p className="hint">Точность определения: около {Math.round(locationAccuracy)} м.</p>
+                <p className="hint">
+                  {t('Точность определения: около')} {Math.round(locationAccuracy)} {t('м.')}
+                </p>
               )}
             </>
           ) : kind === 'app' ? (
             <>
-              {field('appPackage', 'Ссылка Google Play или имя пакета', 'com.example.app')}
+              {field('appPackage', t('Ссылка Google Play или имя пакета'), 'com.example.app')}
               {Capacitor.getPlatform() === 'android' && (
                 <Button view="outlined" size="l" onClick={() => setAppPicker(true)}>
-                  <Smartphone size={17} /> Выбрать на устройстве
+                  <Smartphone size={17} /> {t('Выбрать на устройстве')}
                 </Button>
               )}
-              <p className="hint">В QR будет ссылка на страницу приложения в Google Play.</p>
+              <p className="hint">{t('В QR будет ссылка на страницу приложения в Google Play.')}</p>
             </>
           ) : kind === 'contact' ? (
             <>
-              {field('contactName', 'Имя', 'Как вас зовут?')}
-              {field('contactPhone', 'Телефон', '+7 999 123-45-67', 'tel')}
-              {field('contactEmail', 'Почта', 'hello@example.com', 'email')}
+              {field('contactName', t('Имя'), t('Как вас зовут?'))}
+              {field('contactPhone', t('Телефон'), '+7 999 123-45-67', 'tel')}
+              {field('contactEmail', t('Почта'), 'hello@example.com', 'email')}
             </>
           ) : (
             field(
               'raw',
-              kind === 'url' ? 'Адрес сайта' : kind === 'email' ? 'Электронная почта' : 'Номер телефона',
+              kind === 'url'
+                ? t('Адрес сайта')
+                : kind === 'email'
+                  ? t('Электронная почта')
+                  : t('Номер телефона'),
               kind === 'url'
                 ? 'https://example.com'
                 : kind === 'email'
@@ -347,14 +358,14 @@ export default function Create({
           )}
           {error && (
             <p className="field-error" role="alert">
-              {error}
+              {t(error)}
             </p>
           )}
         </section>
         <div className="preview-card">
           <div className="preview-card-header">
             <span>
-              <span className="live-dot" /> ПРЕДПРОСМОТР
+              <span className="live-dot" /> {t('ПРЕДПРОСМОТР')}
             </span>
             <span className="quality-badge">HQ</span>
           </div>
@@ -363,28 +374,29 @@ export default function Create({
           ) : (
             <div className="qr-preview qr-preview-empty">
               <QrCode size={48} />
-              <span>Введите содержимое QR</span>
+              <span>{t('Введите содержимое QR')}</span>
             </div>
           )}
           {style.transparent && (
             <p className="transparency-hint">
-              Прозрачный фон · для {transparentMatte(style) === '#000000' ? 'тёмной' : 'светлой'} подложки
+              {t('Прозрачный фон · для')} {transparentMatte(style) === '#000000' ? t('тёмной') : t('светлой')}{' '}
+              {t('подложки')}
             </p>
           )}
         </div>
         <section className="card style-card">
           <div className="section-label">
             <span className="step">02</span>
-            <h2>Оформление</h2>
+            <h2>{t('Оформление')}</h2>
             <Palette size={18} className="trailing-icon" />
           </div>
-          <span className="field-caption">Форма модулей</span>
+          <span className="field-caption">{t('Форма модулей')}</span>
           <div className="shape-options">
             {(
               [
-                {id: 'square', label: 'Квадраты'},
-                {id: 'rounded', label: 'Мягкие'},
-                {id: 'dots', label: 'Точки'},
+                {id: 'square', label: t('Квадраты')},
+                {id: 'rounded', label: t('Мягкие')},
+                {id: 'dots', label: t('Точки')},
               ] as const
             ).map(({id, label}) => (
               <button
@@ -404,26 +416,26 @@ export default function Create({
             ))}
           </div>
           <PaintEditor
-            title="Цвет кода"
+            title={t('Цвет кода')}
             value={{color: style.color, gradient: style.foregroundGradient}}
             onChange={(paint) => updateStyle({color: paint.color, foregroundGradient: paint.gradient})}
           />
           <PaintEditor
-            title="Фон"
+            title={t('Фон')}
             value={{color: style.background, gradient: style.backgroundGradient}}
             onChange={(paint) => updateStyle({background: paint.color, backgroundGradient: paint.gradient})}
             transparent={style.transparent}
             onTransparentChange={(transparent) => updateStyle({transparent})}
           />
-          {lowContrast && <p className="field-error">Низкий контраст — такой QR сложнее прочитать.</p>}
+          {lowContrast && <p className="field-error">{t('Низкий контраст — такой QR сложнее прочитать.')}</p>}
           <div className="center-editor">
-            <span className="field-caption">В центре</span>
-            <div className="segmented center-modes" role="group" aria-label="Содержимое в центре QR">
+            <span className="field-caption">{t('В центре')}</span>
+            <div className="segmented center-modes" role="group" aria-label={t('Содержимое в центре QR')}>
               {(
                 [
-                  {id: 'none', label: 'Ничего'},
-                  {id: 'image', label: 'Картинка'},
-                  {id: 'text', label: 'Текст'},
+                  {id: 'none', label: t('Ничего')},
+                  {id: 'image', label: t('Картинка')},
+                  {id: 'text', label: t('Текст')},
                 ] as const
               ).map(({id, label}) => (
                 <button
@@ -449,14 +461,14 @@ export default function Create({
               <div className="logo-row">
                 {style.logo ? (
                   <div className="logo-actions">
-                    <img src={style.logo} alt="Ваш логотип" />
+                    <img src={style.logo} alt={t('Ваш логотип')} />
                     <Button view="outlined" size="l" onClick={() => logoInput.current?.click()}>
-                      Заменить
+                      {t('Заменить')}
                     </Button>
                     <Button
                       view="flat"
                       size="l"
-                      aria-label="Убрать логотип"
+                      aria-label={t('Убрать логотип')}
                       onClick={() => updateStyle({logo: undefined})}
                     >
                       <X size={18} />
@@ -464,7 +476,7 @@ export default function Create({
                   </div>
                 ) : (
                   <Button view="outlined" size="l" onClick={() => logoInput.current?.click()}>
-                    <ImagePlus size={17} /> Добавить картинку
+                    <ImagePlus size={17} /> {t('Добавить картинку')}
                   </Button>
                 )}
               </div>
@@ -473,7 +485,7 @@ export default function Create({
               <div className="center-text-fields">
                 <label className="field">
                   <span>
-                    Текст в центре <small>{Array.from(style.centerText?.text || '').length}/24</small>
+                    {t('Текст в центре')} <small>{Array.from(style.centerText?.text || '').length}/24</small>
                   </span>
                   <TextInput
                     size="l"
@@ -486,17 +498,17 @@ export default function Create({
                         },
                       })
                     }
-                    placeholder="Например, QRessi"
-                    controlProps={{'aria-label': 'Текст в центре QR', maxLength: 48}}
+                    placeholder={t('Например, QRessi')}
+                    controlProps={{'aria-label': t('Текст в центре QR'), maxLength: 48}}
                   />
                 </label>
                 <button
                   className="paint-color"
                   onClick={() => setTextColorPicker(true)}
-                  aria-label="Настроить цвет текста"
+                  aria-label={t('Настроить цвет текста')}
                 >
                   <i style={{background: style.centerText?.color || style.color}} />
-                  <span>Цвет текста</span>
+                  <span>{t('Цвет текста')}</span>
                   <Palette size={16} />
                 </button>
               </div>
@@ -515,12 +527,12 @@ export default function Create({
         </section>
         <div className="export-card">
           <div className="format-row">
-            <span>Экспорт</span>
+            <span>{t('Экспорт')}</span>
             <Button
               view="flat"
               size="m"
-              aria-label="Чем отличаются PNG и SVG"
-              title="О форматах"
+              aria-label={t('Чем отличаются PNG и SVG')}
+              title={t('О форматах')}
               onClick={() => setFormatInfo(true)}
             >
               <Info size={18} />
@@ -536,7 +548,8 @@ export default function Create({
               void act('png');
             }}
           >
-            <ArrowDownToLine size={19} /> {Capacitor.isNativePlatform() ? 'Сохранить PNG' : 'Скачать PNG'}
+            <ArrowDownToLine size={19} />{' '}
+            {Capacitor.isNativePlatform() ? t('Сохранить PNG') : t('Скачать PNG')}
           </Button>
           <Button
             view="outlined"
@@ -548,7 +561,8 @@ export default function Create({
               void act('svg');
             }}
           >
-            <ArrowDownToLine size={19} /> {Capacitor.isNativePlatform() ? 'Сохранить SVG' : 'Скачать SVG'}
+            <ArrowDownToLine size={19} />{' '}
+            {Capacitor.isNativePlatform() ? t('Сохранить SVG') : t('Скачать SVG')}
           </Button>
           {Capacitor.isNativePlatform() && (
             <Button
@@ -561,19 +575,19 @@ export default function Create({
                 void act('share');
               }}
             >
-              <Share2 size={18} /> Поделиться PNG
+              <Share2 size={18} /> {t('Поделиться PNG')}
             </Button>
           )}
           <label className="field name-field">
             <span>
-              Название <small>необязательно</small>
+              {t('Название')} <small>{t('необязательно')}</small>
             </span>
             <TextInput
               size="l"
               value={name}
               onUpdate={setName}
-              placeholder="Чтобы легко найти в истории"
-              controlProps={{'aria-label': 'Название QR-кода', maxLength: 120}}
+              placeholder={t('Чтобы легко найти в истории')}
+              controlProps={{'aria-label': t('Название QR-кода'), maxLength: 120}}
             />
           </label>
           <Button
@@ -585,7 +599,7 @@ export default function Create({
               void act('save');
             }}
           >
-            <Save size={18} /> Сохранить в историю
+            <Save size={18} /> {t('Сохранить в историю')}
           </Button>
           <button
             className="check-button"
@@ -595,13 +609,13 @@ export default function Create({
             }}
           >
             {checked ? <CheckCheck size={16} /> : <ShieldCheck size={16} />}
-            {checked ? 'Код успешно читается' : 'Проверить читаемость'}
+            {checked ? t('Код успешно читается') : t('Проверить читаемость')}
           </button>
         </div>
       </div>
       {textColorPicker && (
         <ColorPicker
-          title="Цвет текста"
+          title={t('Цвет текста')}
           value={style.centerText?.color || style.color}
           onClose={() => setTextColorPicker(false)}
           onApply={(color) => updateStyle({centerText: {text: style.centerText?.text || '', color}})}

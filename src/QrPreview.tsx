@@ -1,5 +1,6 @@
 import {useEffect, useRef, useState} from 'react';
 import {transparentMatte} from './colors';
+import {t} from './i18n';
 import {makeQr} from './qr';
 import {DEFAULT_STYLE, type QrStyle} from './types';
 
@@ -41,14 +42,14 @@ export default function QrPreview({
   return (
     <div
       className={`qr-preview ${style.transparent ? `qr-transparent ${transparentMatte(style) === '#000000' ? 'checker-dark' : ''}` : ''}`}
-      aria-label="Предпросмотр QR-кода"
+      aria-label={t('Предпросмотр QR-кода')}
     >
       <div ref={ref} />
       {error && (
         <p className="qr-error">
-          Слишком много данных для одного QR.
+          {t('Слишком много данных для одного QR.')}
           <br />
-          Попробуйте сократить текст.
+          {t('Попробуйте сократить текст.')}
         </p>
       )}
     </div>

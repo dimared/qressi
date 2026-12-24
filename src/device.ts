@@ -1,4 +1,5 @@
 import {Capacitor, registerPlugin} from '@capacitor/core';
+import {t} from './i18n';
 
 export type InstalledApp = {name: string; packageName: string};
 const InstalledApps = registerPlugin<{
@@ -25,7 +26,7 @@ export async function openMap(uri: string): Promise<void> {
 
 export async function listInstalledApps(): Promise<InstalledApp[]> {
   if (Capacitor.getPlatform() !== 'android')
-    throw new Error('Выбор установленных приложений доступен на Android.');
+    throw new Error(t('Выбор установленных приложений доступен на Android.'));
   return (await InstalledApps.list()).apps;
 }
 
@@ -34,7 +35,7 @@ export async function currentCoordinates(): Promise<{latitude: number; longitude
   if (Capacitor.isNativePlatform()) {
     const permission = await Geolocation.requestPermissions({permissions: ['location']});
     if (permission.location !== 'granted' && permission.coarseLocation !== 'granted')
-      throw new Error('Доступ к геолокации не разрешён. Можно ввести координаты вручную.');
+      throw new Error(t('Доступ к геолокации не разрешён. Можно ввести координаты вручную.'));
   }
   const {coords} = await Geolocation.getCurrentPosition({
     enableHighAccuracy: true,

@@ -12,6 +12,7 @@ import {
   type HSV,
 } from './colors';
 import Dialog from './Dialog';
+import {t} from './i18n';
 
 type Mode = 'HEX' | 'RGB' | 'HSL';
 const round = (value: number) => String(Math.round(value * 10) / 10);
@@ -72,7 +73,7 @@ export default function ColorPicker({
         className="color-plane"
         style={{backgroundColor: `hsl(${hsv.h},100%,50%)`}}
         role="group"
-        aria-label="Насыщенность и яркость"
+        aria-label={t('Насыщенность и яркость')}
         tabIndex={0}
         onPointerDown={(event) => {
           if (!event.isPrimary) return;
@@ -99,7 +100,7 @@ export default function ColorPicker({
         <span style={{left: `${hsv.s}%`, top: `${100 - hsv.v}%`}} />
       </div>
       <label className="hue-field">
-        <span>Оттенок</span>
+        <span>{t('Оттенок')}</span>
         <input
           type="range"
           className="hue-slider"
@@ -107,7 +108,7 @@ export default function ColorPicker({
           max="360"
           step="1"
           value={hsv.h}
-          aria-label="Оттенок"
+          aria-label={t('Оттенок')}
           onChange={(event) => sync({...hsv, h: Number(event.target.value)})}
         />
       </label>
@@ -115,7 +116,7 @@ export default function ColorPicker({
         <i style={{background: color}} />
         <strong>{color.toUpperCase()}</strong>
       </div>
-      <div className="segmented color-modes" role="group" aria-label="Формат цвета">
+      <div className="segmented color-modes" role="group" aria-label={t('Формат цвета')}>
         {(['HEX', 'RGB', 'HSL'] as const).map((item) => (
           <button
             key={item}
@@ -161,10 +162,10 @@ export default function ColorPicker({
       {invalid && (
         <p className="field-error" role="alert">
           {mode === 'HEX'
-            ? 'HEX: #RGB или #RRGGBB.'
+            ? t('HEX: #RGB или #RRGGBB.')
             : mode === 'RGB'
-              ? 'Каждый канал RGB: от 0 до 255.'
-              : 'H: 0–360°, S и L: 0–100%.'}
+              ? t('Каждый канал RGB: от 0 до 255.')
+              : t('H: 0–360°, S и L: 0–100%.')}
         </p>
       )}
       <Button
@@ -178,7 +179,7 @@ export default function ColorPicker({
           onClose();
         }}
       >
-        Применить
+        {t('Применить')}
       </Button>
     </Dialog>
   );

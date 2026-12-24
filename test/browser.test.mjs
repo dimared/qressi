@@ -8,7 +8,7 @@ before(async () => {
   server = await createServer({server: {host: '127.0.0.1', port: 0, open: false}, logLevel: 'error'});
   await server.listen();
   browser = await chromium.launch({channel: 'chrome'});
-  page = await browser.newPage({viewport: {width: 390, height: 850}, hasTouch: true});
+  page = await browser.newPage({viewport: {width: 390, height: 850}, hasTouch: true, locale: 'ru-RU'});
   page.setDefaultTimeout(10000);
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForSelector('textarea');

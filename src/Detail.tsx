@@ -15,6 +15,7 @@ import {
 import {useEffect, useState} from 'react';
 import {mapUriFor} from './data';
 import {openMap} from './device';
+import {t} from './i18n';
 import {checkQr, makeQr} from './qr';
 import QrPreview from './QrPreview';
 import {copyText, savedFileMessage, saveFile, shareFile} from './storage';
@@ -67,7 +68,7 @@ export default function Detail({
     try {
       await fn();
     } catch (e) {
-      notify(e instanceof Error ? e.message : 'Не удалось выполнить действие.');
+      notify(e instanceof Error ? e.message : t('Не удалось выполнить действие.'));
     } finally {
       setBusy(false);
     }
@@ -75,9 +76,9 @@ export default function Detail({
   async function exportPng(share = false) {
     const qr = makeQr(entry.data, entry.style, 1200);
     if (!(await checkQr(qr, entry.data, entry.style)))
-      throw new Error('Этот стиль не удалось прочитать. Измените оформление перед экспортом.');
+      throw new Error(t('Этот стиль не удалось прочитать. Измените оформление перед экспортом.'));
     const raw = await qr.getRawData('png');
-    if (!(raw instanceof Blob)) throw new Error('Не удалось создать PNG.');
+    if (!(raw instanceof Blob)) throw new Error(t('Не удалось создать PNG.'));
     const filename = `qressi-${Date.now()}.png`;
     if (share) await shareFile(raw, filename);
     else {
@@ -109,12 +110,12 @@ export default function Detail({
       >
         <div className="dialog-header">
           <span className="eyebrow">
-            {LABELS[entry.kind]} ·{' '}
+            {t(LABELS[entry.kind])} ·{' '}
             {entry.source === 'created'
-              ? 'СОЗДАНО ТОБОЙ'
+              ? t('СОЗДАНО ТОБОЙ')
               : (entry.codeFormat || 'QR_CODE').replaceAll('_', ' ')}
           </span>
-          <Button view="flat" size="l" aria-label="Закрыть результат" onClick={onClose} autoFocus>
+          <Button view="flat" size="l" aria-label={t('Закрыть результат')} onClick={onClose} autoFocus>
             <X size={21} />
           </Button>
         </div>
@@ -125,13 +126,13 @@ export default function Detail({
               value={title}
               onUpdate={setTitle}
               autoFocus
-              controlProps={{maxLength: 120, 'aria-label': 'Новое название'}}
+              controlProps={{maxLength: 120, 'aria-label': t('Новое название')}}
             />
             <Button
               view="action"
               size="l"
               disabled={!title.trim() || busy}
-              aria-label="Сохранить название"
+              aria-label={t('Сохранить название')}
               onClick={() => {
                 void action(async () => {
                   await onUpdate({...entry, title: title.trim()});
@@ -146,7 +147,11 @@ export default function Detail({
           <h2 id="detail-title">
             {entry.title}
             {saved && (
-              <button className="inline-icon" onClick={() => setRenaming(true)} aria-label="Переименовать">
+              <button
+                className="inline-icon"
+                onClick={() => setRenaming(true)}
+                aria-label={t('Переименовать')}
+              >
                 <Pencil size={16} />
               </button>
             )}
@@ -154,8 +159,8 @@ export default function Detail({
         )}
         {entry.codeFormat && entry.codeFormat !== 'QR_CODE' && (
           <p className="hint">
-            Исходный формат: {entry.codeFormat.replaceAll('_', ' ')}. Предпросмотр и экспорт — QR с теми же
-            данными.
+            {t('Исходный формат:')} {entry.codeFormat.replaceAll('_', ' ')}
+            {t('. Предпросмотр и экспорт — QR с теми же данными.')}
           </p>
         )}
         <QrPreview data={entry.data} style={entry.style} onError={setQrError} />
@@ -177,11 +182,11 @@ export default function Detail({
             onClick={() => {
               void action(async () => {
                 await copyText(entry.data);
-                notify('Скопировано');
+                notify(t('Скопировано'));
               });
             }}
           >
-            <Copy size={18} /> Копировать
+            <Copy size={18} /> {t('Копировать')}
           </Button>
           {mapUri &&
             (Capacitor.getPlatform() === 'android' ? (
@@ -192,16 +197,16 @@ export default function Detail({
                   void action(() => openMap(mapUri));
                 }}
               >
-                Открыть карту <ArrowUpRight size={18} />
+                {t('Открыть карту')} <ArrowUpRight size={18} />
               </button>
             ) : (
               <a className="open-link" href={mapUri}>
-                Открыть карту <ArrowUpRight size={18} />
+                {t('Открыть карту')} <ArrowUpRight size={18} />
               </a>
             ))}
           {safeUrl && (
             <a className="open-link" href={safeUrl} target="_blank" rel="noopener noreferrer">
-              {entry.kind === 'app' ? 'Открыть Google Play' : 'Открыть сайт'} <ArrowUpRight size={18} />
+              {entry.kind === 'app' ? t('Открыть Google Play') : t('Открыть сайт')} <ArrowUpRight size={18} />
             </a>
           )}
         </div>
@@ -214,7 +219,8 @@ export default function Detail({
               void action(() => exportPng());
             }}
           >
-            <ArrowDownToLine size={17} /> {Capacitor.isNativePlatform() ? 'Сохранить PNG' : 'Скачать PNG'}
+            <ArrowDownToLine size={17} />{' '}
+            {Capacitor.isNativePlatform() ? t('Сохранить PNG') : t('Скачать PNG')}
           </Button>
           {Capacitor.isNativePlatform() && (
             <Button
@@ -225,17 +231,17 @@ export default function Detail({
                 void action(() => exportPng(true));
               }}
             >
-              <Share2 size={17} /> Поделиться PNG
+              <Share2 size={17} /> {t('Поделиться PNG')}
             </Button>
           )}
           <Button view="outlined" size="l" onClick={onEdit}>
-            <Palette size={17} /> Изменить
+            <Palette size={17} /> {t('Изменить')}
           </Button>
           {saved ? (
             <Button
               view={entry.favorite ? 'normal' : 'outlined'}
               size="l"
-              aria-label={entry.favorite ? 'Убрать из избранного' : 'В избранное'}
+              aria-label={entry.favorite ? t('Убрать из избранного') : t('В избранное')}
               disabled={busy}
               onClick={() => {
                 void action(() => onUpdate({...entry, favorite: !entry.favorite}));
@@ -252,7 +258,7 @@ export default function Detail({
                 void action(onKeep);
               }}
             >
-              В историю
+              {t('В историю')}
             </Button>
           )}
         </div>
@@ -260,9 +266,9 @@ export default function Detail({
           <div className="delete-row">
             {deleting ? (
               <>
-                <span>Удалить этот код?</span>
+                <span>{t('Удалить этот код?')}</span>
                 <Button view="flat" size="m" onClick={() => setDeleting(false)}>
-                  Отмена
+                  {t('Отмена')}
                 </Button>
                 <Button
                   view="outlined-danger"
@@ -272,12 +278,12 @@ export default function Detail({
                     void action(onDelete);
                   }}
                 >
-                  Удалить
+                  {t('Удалить')}
                 </Button>
               </>
             ) : (
               <button className="delete-button" onClick={() => setDeleting(true)}>
-                <Trash2 size={15} /> Удалить из истории
+                <Trash2 size={15} /> {t('Удалить из истории')}
               </button>
             )}
           </div>

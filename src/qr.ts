@@ -1,5 +1,6 @@
 import QRCodeStyling, {type Gradient} from 'qr-code-styling';
 import {transparentMatte} from './colors';
+import {t} from './i18n';
 import {DEFAULT_STYLE, type QrGradient, type QrStyle} from './types';
 
 function gradientOptions(color: string, gradient?: QrGradient): Gradient | undefined {
@@ -143,7 +144,7 @@ export async function checkQr(
   style: QrStyle = DEFAULT_STYLE,
 ): Promise<boolean> {
   const raw = await qr.getRawData('png');
-  if (!(raw instanceof Blob)) throw new Error('Не удалось подготовить изображение.');
+  if (!(raw instanceof Blob)) throw new Error(t('Не удалось подготовить изображение.'));
   const {decodeImage} = await import('./scanner');
   const results = await decodeImage(raw, style.transparent ? transparentMatte(style) : '#ffffff');
   return results.includes(expected);

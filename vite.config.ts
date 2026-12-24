@@ -14,8 +14,8 @@ export default defineConfig(({mode}) => ({
       manifest: {
         name: 'QRessi',
         short_name: 'QRessi',
-        description: 'Сканер и мастерская QR-кодов. Всё под рукой, даже без интернета.',
-        lang: 'ru',
+        description: 'Create, customize and scan QR codes. Works offline, without an account.',
+        lang: 'en',
         theme_color: '#202020',
         background_color: '#202020',
         display: 'standalone',

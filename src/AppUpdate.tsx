@@ -1,6 +1,7 @@
 import {Capacitor, registerPlugin} from '@capacitor/core';
 import {Button} from '@gravity-ui/uikit';
 import {useCallback, useEffect, useRef, useState} from 'react';
+import {t} from './i18n';
 import type {Notify} from './types';
 
 type UpdateState = {
@@ -43,15 +44,15 @@ export default function AppUpdateNotice({
       if (checking.current) return;
       checked.current = true;
       checking.current = true;
-      if (force) notify('Проверяем обновления…');
+      if (force) notify(t('Проверяем обновления…'));
       try {
         const next = await AppUpdate.check({force});
         setUpdate(next);
         setDismissed(false);
         setError(next.error || '');
-        if (force) notify(next.state === 'idle' ? 'Установлена актуальная версия QRessi.' : '');
+        if (force) notify(next.state === 'idle' ? t('Установлена актуальная версия QRessi.') : '');
       } catch {
-        if (force) notify('Не удалось проверить обновления. Проверьте подключение к интернету.');
+        if (force) notify(t('Не удалось проверить обновления. Проверьте подключение к интернету.'));
       } finally {
         checking.current = false;
         lastCheck.current = Date.now();
@@ -128,7 +129,7 @@ export default function AppUpdateNotice({
     try {
       await AppUpdate.install();
     } catch (cause) {
-      const message = cause instanceof Error ? cause.message : 'Не удалось открыть установку.';
+      const message = cause instanceof Error ? cause.message : t('Не удалось открыть установку.');
       setError(message);
       await AppUpdate.status()
         .then(setUpdate)
@@ -153,7 +154,7 @@ export default function AppUpdateNotice({
       setError(next.error || '');
     } catch (cause) {
       accepted.current = false;
-      setError(cause instanceof Error ? cause.message : 'Не удалось скачать обновление.');
+      setError(cause instanceof Error ? cause.message : t('Не удалось скачать обновление.'));
     } finally {
       setBusy(false);
     }
@@ -166,7 +167,7 @@ export default function AppUpdateNotice({
       await AppUpdate.cancel();
       setUpdate({state: 'idle'});
     } catch {
-      setError('Не удалось отменить загрузку. Попробуйте ещё раз.');
+      setError(t('Не удалось отменить загрузку. Попробуйте ещё раз.'));
     } finally {
       setBusy(false);
     }
@@ -175,26 +176,28 @@ export default function AppUpdateNotice({
   if (hidden || dismissed || update.state === 'idle') return null;
   const downloading = update.state === 'downloading';
   return (
-    <aside className="app-update" aria-label="Обновление QRessi">
+    <aside className="app-update" aria-label={t('Обновление QRessi')}>
       <p role="status">
         {installing
-          ? 'Открываем установку…'
+          ? t('Открываем установку…')
           : downloading
-            ? `Скачиваем QRessi ${update.version}… ${update.progress || 0}%`
+            ? t('Скачиваем QRessi {0}… {1}%', update.version || '', update.progress || 0)
             : update.state === 'ready'
-              ? `Версия ${update.version} скачана. Установить?`
-              : `Доступна версия ${update.version}. Обновить?`}
+              ? t('Версия {0} скачана. Установить?', update.version || '')
+              : t('Доступна версия {0}. Обновить?', update.version || '')}
       </p>
       {error && (
         <p className="app-update-error" role="alert">
-          {error}
+          {t(error)}
         </p>
       )}
-      {downloading && <progress aria-label="Загрузка обновления" max={100} value={update.progress || 0} />}
+      {downloading && (
+        <progress aria-label={t('Загрузка обновления')} max={100} value={update.progress || 0} />
+      )}
       <div className="app-update-actions">
         {downloading ? (
           <Button view="flat" size="l" disabled={busy} onClick={() => void cancel()}>
-            Отменить
+            {t('Отмена')}
           </Button>
         ) : (
           <>
@@ -204,7 +207,7 @@ export default function AppUpdateNotice({
               disabled={busy || installing}
               onClick={() => void (update.state === 'ready' ? install() : download())}
             >
-              {update.state === 'ready' ? 'Установить' : error ? 'Повторить' : 'Обновить'}
+              {update.state === 'ready' ? t('Установить') : error ? t('Повторить') : t('Обновить')}
             </Button>
             <Button
               view="flat"
@@ -215,7 +218,7 @@ export default function AppUpdateNotice({
                 setDismissed(true);
               }}
             >
-              Позже
+              {t('Позже')}
             </Button>
           </>
         )}

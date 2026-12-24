@@ -3,6 +3,7 @@ import {Button, Switch} from '@gravity-ui/uikit';
 import {Camera, ImagePlus, Minus, Plus, ScanLine, Square, X, Zap} from 'lucide-react';
 import {useCallback, useEffect, useRef, useState} from 'react';
 import {vibrateOnRead} from './cameraViewport';
+import {getLocale, t} from './i18n';
 import {
   cameraError,
   CameraPermissionError,
@@ -199,7 +200,7 @@ export default function Scan({
         await camera.setZoom(next);
       }
     } catch {
-      notify('Камера не поддерживает выбранный масштаб.');
+      notify(t('Камера не поддерживает выбранный масштаб.'));
     } finally {
       zoomUpdating.current = false;
     }
@@ -216,7 +217,7 @@ export default function Scan({
     async (file?: File) => {
       if (!file || readingImage.current) return;
       if (file.size > 20 * 1024 * 1024) {
-        notify('Выберите изображение размером до 20 МБ.');
+        notify(t('Выберите изображение размером до 20 МБ.'));
         return;
       }
       readingImage.current = true;
@@ -225,7 +226,7 @@ export default function Scan({
       const save = !privateRef.current;
       try {
         const results = await readCodesFromImage(file);
-        if (!results.length) notify('Код не найден. Попробуйте обрезать картинку ближе к нему.');
+        if (!results.length) notify(t('Код не найден. Попробуйте обрезать картинку ближе к нему.'));
         else if (results.length === 1) await deliver(results[0], save);
         else setChoices(results);
       } catch (error) {
@@ -258,16 +259,16 @@ export default function Scan({
   }, [active, readFile]);
 
   return (
-    <section className="page scan-page" aria-label="Сканировать QR">
+    <section className="page scan-page" aria-label={t('Сканировать QR')}>
       <div className="page-heading">
-        <h1>Сканировать</h1>
+        <h1>{t('Сканировать')}</h1>
       </div>
       <div className="scan-layout">
         <div className="scan-camera-column">
           <div
             className="scan-window"
             ref={viewportRef}
-            aria-label="Окно камеры"
+            aria-label={t('Окно камеры')}
             onDragOver={native ? (event) => event.preventDefault() : undefined}
             onDrop={
               native
@@ -283,7 +284,7 @@ export default function Scan({
               <div className="inline-camera-overlay">
                 <span className="camera-status">
                   <i />
-                  {ready ? 'Наведите на код' : 'Открываем камеру…'}
+                  {ready ? t('Наведите на код') : t('Открываем камеру…')}
                 </span>
                 <div className="viewfinder">
                   <i />
@@ -298,18 +299,18 @@ export default function Scan({
                 className="scan-placeholder"
                 disabled={busy}
                 onClick={openCamera}
-                aria-label="Включить камеру"
+                aria-label={t('Включить камеру')}
               >
                 <ScanLine size={76} strokeWidth={1} />
-                <span>{busy ? 'Читаем изображение…' : 'Камера выключена'}</span>
+                <span>{busy ? t('Читаем изображение…') : t('Камера выключена')}</span>
               </button>
             )}
           </div>
-          <div className="camera-tools" aria-label="Управление камерой">
+          <div className="camera-tools" aria-label={t('Управление камерой')}>
             {zoom && (
               <div className="zoom-control">
                 <button
-                  aria-label="Уменьшить масштаб"
+                  aria-label={t('Уменьшить масштаб')}
                   disabled={!ready || zoom.value <= zoom.min}
                   onClick={() => stepZoom(-1)}
                 >
@@ -318,7 +319,7 @@ export default function Scan({
                 <input
                   type="range"
                   disabled={!ready}
-                  aria-label="Масштаб камеры"
+                  aria-label={t('Масштаб камеры')}
                   min={zoom.min}
                   max={zoom.max}
                   step={Math.max(0.01, zoom.step)}
@@ -327,15 +328,15 @@ export default function Scan({
                 />
                 <button
                   className="zoom-reset"
-                  aria-label="Вернуть масштаб 1×"
-                  title="Вернуть масштаб 1×"
+                  aria-label={t('Вернуть масштаб 1×')}
+                  title={t('Вернуть масштаб 1×')}
                   disabled={!ready || zoom.min > 1 || zoom.max < 1}
                   onClick={() => void changeZoom(1)}
                 >
-                  {zoom.value.toLocaleString('ru-RU', {maximumFractionDigits: 1})}×
+                  {zoom.value.toLocaleString(getLocale(), {maximumFractionDigits: 1})}×
                 </button>
                 <button
-                  aria-label="Увеличить масштаб"
+                  aria-label={t('Увеличить масштаб')}
                   disabled={!ready || zoom.value >= zoom.max}
                   onClick={() => stepZoom(1)}
                 >
@@ -348,9 +349,11 @@ export default function Scan({
                 view="outlined"
                 size="l"
                 disabled={!ready}
-                onClick={() => void session.current?.toggleTorch().catch(() => notify('Фонарик недоступен.'))}
+                onClick={() =>
+                  void session.current?.toggleTorch().catch(() => notify(t('Фонарик недоступен.')))
+                }
               >
-                <Zap size={18} /> Фонарик
+                <Zap size={18} /> {t('Фонарик')}
               </Button>
             )}
           </div>
@@ -366,11 +369,11 @@ export default function Scan({
             {cameraEnabled ? (
               <>
                 <Square size={18} />
-                {starting ? 'Отменить запуск' : 'Остановить камеру'}
+                {starting ? t('Отменить запуск') : t('Остановить камеру')}
               </>
             ) : (
               <>
-                <Camera size={20} /> Включить камеру
+                <Camera size={20} /> {t('Включить камеру')}
               </>
             )}
           </Button>
@@ -381,7 +384,7 @@ export default function Scan({
             onClick={() => inputRef.current?.click()}
             loading={busy}
           >
-            <ImagePlus size={20} /> Выбрать изображение
+            <ImagePlus size={20} /> {t('Выбрать изображение')}
           </Button>
           <input
             ref={inputRef}
@@ -395,34 +398,34 @@ export default function Scan({
           />
           <p className="hint desktop-hint">
             {native
-              ? 'Или перетащите картинку сюда / вставьте из буфера'
-              : 'Или перетащите изображение на страницу / вставьте из буфера'}
+              ? t('Или перетащите картинку сюда / вставьте из буфера')
+              : t('Или перетащите изображение на страницу / вставьте из буфера')}
           </p>
           {cameraIssue && (
             <div className="camera-error" role="alert">
-              <p>{cameraIssue}</p>
+              <p>{t(cameraIssue)}</p>
               {permissionBlocked && (
                 <Button
                   view="outlined"
                   size="l"
                   onClick={() =>
-                    void openCameraSettings().catch(() => notify('Не удалось открыть настройки камеры.'))
+                    void openCameraSettings().catch(() => notify(t('Не удалось открыть настройки камеры.')))
                   }
                 >
-                  Настройки разрешений
+                  {t('Настройки разрешений')}
                 </Button>
               )}
             </div>
           )}
           <div className="privacy-row">
             <div>
-              <strong>Сохранять в историю</strong>
-              <span>Для камеры и изображений</span>
+              <strong>{t('Сохранять в историю')}</strong>
+              <span>{t('Для камеры и изображений')}</span>
             </div>
             <Switch
               checked={!privateScan}
               onUpdate={(save) => setPrivateScan(!save)}
-              aria-label="Сохранять результаты в историю"
+              aria-label={t('Сохранять результаты в историю')}
               size="l"
             />
           </div>
@@ -432,8 +435,8 @@ export default function Scan({
         <div className="modal-backdrop">
           <section className="dialog" role="dialog" aria-modal="true" aria-labelledby="choices-title">
             <div className="dialog-header">
-              <h2 id="choices-title">Найдено несколько кодов</h2>
-              <Button view="flat" aria-label="Закрыть" onClick={() => setChoices([])}>
+              <h2 id="choices-title">{t('Найдено несколько кодов')}</h2>
+              <Button view="flat" aria-label={t('Закрыть')} onClick={() => setChoices([])}>
                 <X />
               </Button>
             </div>

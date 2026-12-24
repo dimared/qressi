@@ -3,6 +3,7 @@ import {Search, Smartphone} from 'lucide-react';
 import {useEffect, useRef, useState} from 'react';
 import {listInstalledApps, loadAppIcon, type InstalledApp} from './device';
 import Dialog from './Dialog';
+import {t} from './i18n';
 
 function AppIcon({packageName}: {packageName: string}) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -64,7 +65,7 @@ export default function AppPicker({
         if (!cancelled) setApps(items);
       })
       .catch(() => {
-        if (!cancelled) setError('Не удалось получить список. Можно указать ссылку Google Play вручную.');
+        if (!cancelled) setError(t('Не удалось получить список. Можно указать ссылку Google Play вручную.'));
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
@@ -77,22 +78,22 @@ export default function AppPicker({
     `${app.name} ${app.packageName}`.toLocaleLowerCase().includes(query.toLocaleLowerCase()),
   );
   return (
-    <Dialog title="Установленные приложения" onClose={onClose}>
+    <Dialog title={t('Установленные приложения')} onClose={onClose}>
       <TextInput
         size="xl"
         value={query}
         onUpdate={setQuery}
-        placeholder="Название или имя пакета"
+        placeholder={t('Название или имя пакета')}
         startContent={<Search size={18} />}
-        controlProps={{'aria-label': 'Поиск приложения'}}
+        controlProps={{'aria-label': t('Поиск приложения')}}
       />
       <div className="installed-apps">
         {loading ? (
-          <p className="hint">Загружаем список…</p>
+          <p className="hint">{t('Загружаем список…')}</p>
         ) : error ? (
-          <p className="field-error">{error}</p>
+          <p className="field-error">{t(error)}</p>
         ) : filtered.length === 0 ? (
-          <p className="hint">Приложения не найдены.</p>
+          <p className="hint">{t('Приложения не найдены.')}</p>
         ) : (
           filtered.map((app) => (
             <button key={app.packageName} onClick={() => onSelect(app)}>
@@ -106,8 +107,9 @@ export default function AppPicker({
         )}
       </div>
       <p className="hint">
-        QR будет содержать ссылку на Google Play, а не файл приложения. Для приложений вне Google Play
-        страница может отсутствовать.
+        {t(
+          'QR будет содержать ссылку на Google Play, а не файл приложения. Для приложений вне Google Play страница может отсутствовать.',
+        )}
       </p>
     </Dialog>
   );

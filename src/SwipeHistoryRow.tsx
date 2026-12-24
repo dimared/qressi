@@ -1,5 +1,6 @@
 import {Trash2} from 'lucide-react';
 import {useEffect, useRef, useState, type PointerEvent, type ReactNode} from 'react';
+import {t} from './i18n';
 import type {Notify} from './types';
 
 type Gesture = {id: number; x: number; y: number; distance: number; locked: boolean; vertical: boolean};
@@ -58,7 +59,7 @@ export default function SwipeHistoryRow({
       await onDelete();
     } catch {
       setOffset(0);
-      notify('Не удалось удалить код. История не изменена.');
+      notify(t('Не удалось удалить код. История не изменена.'));
     } finally {
       animations.current.forEach((animation) => animation.cancel());
       animations.current = [];
@@ -86,7 +87,7 @@ export default function SwipeHistoryRow({
     <div ref={rowRef} className={`swipe-history-row ${offset ? 'is-swiping' : ''}`}>
       <div className="swipe-delete-hint" aria-hidden="true">
         <Trash2 size={20} />
-        <span>Удалить</span>
+        <span>{t('Удалить')}</span>
       </div>
       <div
         ref={itemRef}
@@ -149,8 +150,8 @@ export default function SwipeHistoryRow({
         <button
           type="button"
           className="history-delete"
-          aria-label={`Удалить «${title}»`}
-          title="Удалить"
+          aria-label={t('Удалить «{0}»', title)}
+          title={t('Удалить')}
           disabled={deleting}
           onClick={() => void remove()}
         >

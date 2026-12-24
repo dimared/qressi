@@ -1,6 +1,7 @@
 import {Button} from '@gravity-ui/uikit';
 import {X} from 'lucide-react';
 import {useEffect, useId, useRef, type ReactNode} from 'react';
+import {t} from './i18n';
 
 export default function Dialog({
   title,
@@ -73,7 +74,7 @@ export default function Dialog({
       >
         <div className="dialog-header">
           <h2 id={id}>{title}</h2>
-          <Button view="flat" size="l" aria-label="Закрыть" onClick={onClose}>
+          <Button view="flat" size="l" aria-label={t('Закрыть')} onClick={onClose}>
             <X size={20} />
           </Button>
         </div>

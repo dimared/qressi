@@ -1,6 +1,7 @@
 import {Capacitor} from '@capacitor/core';
 import {useEffect, useState} from 'react';
 import Dialog from './Dialog';
+import {getLocale, t} from './i18n';
 import {makeQr} from './qr';
 import type {QrStyle} from './types';
 
@@ -8,8 +9,8 @@ const size = (bytes?: number) =>
   bytes === undefined
     ? '—'
     : bytes < 1024
-      ? `${bytes} Б`
-      : `${(bytes / 1024).toLocaleString('ru-RU', {maximumFractionDigits: 1})} КБ`;
+      ? t('{0} Б', bytes)
+      : t('{0} КБ', (bytes / 1024).toLocaleString(getLocale(), {maximumFractionDigits: 1}));
 
 export default function FormatInfo({
   data,
@@ -45,21 +46,23 @@ export default function FormatInfo({
     };
   }, [data, style]);
   return (
-    <Dialog title="PNG или SVG?" onClose={onClose}>
+    <Dialog title={t('PNG или SVG?')} onClose={onClose}>
       <div className="format-info-grid">
         <article>
           <h3>
             PNG <small>{loading ? '…' : size(sizes.png)}</small>
           </h3>
           <p>
-            Растровая картинка, 1200 × 1200 пикселей. Подходит для отправки в мессенджерах, вставки в
-            документы и публикаций.
+            {t(
+              'Растровая картинка, 1200 × 1200 пикселей. Подходит для отправки в мессенджерах, вставки в документы и публикаций.',
+            )}
           </p>
-          <p>При сильном увеличении может потерять чёткость.</p>
+          <p>{t('При сильном увеличении может потерять чёткость.')}</p>
           {Capacitor.getPlatform() === 'android' && (
             <p>
-              «Сохранить PNG» добавляет картинку в галерею, альбом QRessi (Android 10+). На Android 7–9
-              откроется окно выбора папки. «Поделиться PNG» отправляет картинку в другое приложение.
+              {t(
+                '«Сохранить PNG» добавляет картинку в галерею, альбом QRessi (Android 10+). На Android 7–9 откроется окно выбора папки. «Поделиться PNG» отправляет картинку в другое приложение.',
+              )}
             </p>
           )}
         </article>
@@ -68,19 +71,23 @@ export default function FormatInfo({
             SVG <small>{loading ? '…' : size(sizes.svg)}</small>
           </h3>
           <p>
-            Векторное изображение. Модули QR остаются чёткими при любом размере — удобно для макетов и печати.
+            {t(
+              'Векторное изображение. Модули QR остаются чёткими при любом размере — удобно для макетов и печати.',
+            )}
           </p>
-          <p>Если есть логотип, его исходное разрешение сохраняется.</p>
+          <p>{t('Если есть логотип, его исходное разрешение сохраняется.')}</p>
           {Capacitor.getPlatform() === 'android' && (
             <p>
-              «Сохранить SVG» открывает системное окно сохранения файла. Галерея обычно не показывает SVG.
+              {t(
+                '«Сохранить SVG» открывает системное окно сохранения файла. Галерея обычно не показывает SVG.',
+              )}
             </p>
           )}
         </article>
       </div>
       {style.transparent && (
         <p className="hint">
-          Прозрачный фон сохраняется в PNG и SVG. Шахматная подложка видна только в предпросмотре.
+          {t('Прозрачный фон сохраняется в PNG и SVG. Шахматная подложка видна только в предпросмотре.')}
         </p>
       )}
     </Dialog>

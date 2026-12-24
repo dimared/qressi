@@ -18,9 +18,9 @@ English · [Русский](README_ru.md)
 </div>
 
 <p align="center">
-  <img src="docs/assets/create.png" width="31%" alt="Create a link QR code">
-  <img src="docs/assets/style.png" width="31%" alt="Customize colors and add a logo">
-  <img src="docs/assets/history.png" width="31%" alt="Browse saved codes">
+  <img src="docs/assets/create-en.jpg" width="31%" alt="Create a link QR code">
+  <img src="docs/assets/style-en.jpg" width="31%" alt="Customize colors and add a logo">
+  <img src="docs/assets/history-en.jpg" width="31%" alt="Browse saved codes">
 </p>
 
 ## Features
@@ -33,7 +33,9 @@ English · [Русский](README_ru.md)
 
 ## Web and Android
 
-**Web.** [Open QRessi](https://dimared.github.io/qressi/) and drop a QR image anywhere on the page. After the first online visit finishes caching the app, you can reopen it offline in the same browser. The interface is in Russian.
+**Web.** [Open QRessi](https://dimared.github.io/qressi/) and drop a QR image anywhere on the page. After the first online visit finishes caching the app, you can reopen it offline in the same browser.
+
+The interface supports English and Russian. QRessi uses your device or browser language on the first launch, with English as the fallback. Use the language selector in the top-right corner to choose a language or follow your device settings. Your choice is saved.
 
 **Android 7.0+.** [Download the APK](https://github.com/dimared/qressi/releases/latest/download/QRessi.apk) and open it to install. You can scan barcodes, save PNGs to the gallery and share them directly from the app.
 
@@ -52,7 +54,7 @@ Scan this code to open the web app. We made it with QRessi.
 
 ## Privacy
 
-QRessi processes images on your device. History and JSON backups are unencrypted and may contain Wi-Fi passwords or contact details. Clearing site data deletes browser history for QRessi. The Android scanner uses Google ML Kit, which may send technical metrics. [Privacy policy (Russian)](public/PRIVACY.md)
+QRessi processes images on your device. History and JSON backups are unencrypted and may contain Wi-Fi passwords or contact details. Clearing site data deletes browser history for QRessi. The Android scanner uses Google ML Kit, which may send technical metrics. [Privacy policy](public/PRIVACY.en.md)
 
 ## Development
 

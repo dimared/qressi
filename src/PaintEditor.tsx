@@ -3,6 +3,7 @@ import {Check, SlidersHorizontal} from 'lucide-react';
 import {useState} from 'react';
 import ColorPicker from './ColorPicker';
 import {paintCss} from './colors';
+import {t} from './i18n';
 import type {QrGradient} from './types';
 
 type Paint = {color: string; gradient?: QrGradient};
@@ -30,19 +31,19 @@ export default function PaintEditor({
         <span className="field-caption">{title}</span>
         {onTransparentChange && (
           <Switch checked={!!transparent} onUpdate={onTransparentChange} size="m">
-            Прозрачный
+            {t('Прозрачный')}
           </Switch>
         )}
       </div>
       {!transparent && (
         <>
-          <div className="segmented paint-modes" role="group" aria-label={`Заливка: ${title}`}>
+          <div className="segmented paint-modes" role="group" aria-label={t('Заливка: {0}', title)}>
             <button
               className={!gradient ? 'active' : ''}
               aria-pressed={!gradient}
               onClick={() => onChange({color: value.color})}
             >
-              Однотонный
+              {t('Однотонный')}
             </button>
             <button
               className={gradient ? 'active' : ''}
@@ -58,7 +59,7 @@ export default function PaintEditor({
                 })
               }
             >
-              Градиент
+              {t('Градиент')}
             </button>
           </div>
           {!gradient ? (
@@ -78,7 +79,7 @@ export default function PaintEditor({
               <button
                 className="paint-color palette-picker"
                 onClick={() => setEditing('start')}
-                aria-label={`Настроить ${title.toLowerCase()}`}
+                aria-label={t('Настроить {0}', title.toLowerCase())}
                 title={value.color.toUpperCase()}
               >
                 <i style={{background: value.color}} />
@@ -90,19 +91,19 @@ export default function PaintEditor({
               <button
                 className="paint-color"
                 onClick={() => setEditing('start')}
-                aria-label={`Настроить ${title.toLowerCase()}: первый цвет`}
+                aria-label={t('Настроить {0}: первый цвет', title.toLowerCase())}
               >
                 <i style={{background: value.color}} />
-                <span>Цвет 1</span>
+                <span>{t('Цвет 1')}</span>
                 <SlidersHorizontal size={16} />
               </button>
               <button
                 className="paint-color"
                 onClick={() => setEditing('end')}
-                aria-label={`Настроить ${title.toLowerCase()}: второй цвет`}
+                aria-label={t('Настроить {0}: второй цвет', title.toLowerCase())}
               >
                 <i style={{background: gradient.color}} />
-                <span>Цвет 2</span>
+                <span>{t('Цвет 2')}</span>
                 <SlidersHorizontal size={16} />
               </button>
             </div>
@@ -114,18 +115,18 @@ export default function PaintEditor({
                 width="max"
                 value={[gradient.type]}
                 options={[
-                  {value: 'linear', content: 'Линейный'},
-                  {value: 'radial', content: 'Радиальный'},
+                  {value: 'linear', content: t('Линейный')},
+                  {value: 'radial', content: t('Радиальный')},
                 ]}
                 onUpdate={([type]) =>
                   onChange({...value, gradient: {...gradient, type: type as QrGradient['type']}})
                 }
-                aria-label={`Тип градиента: ${title}`}
+                aria-label={t('Тип градиента: {0}', title)}
               />
               {gradient.type === 'linear' && (
                 <label className="gradient-angle">
                   <span>
-                    Угол <output>{gradient.rotation}°</output>
+                    {t('Угол')} <output>{gradient.rotation}°</output>
                   </span>
                   <input
                     type="range"
@@ -133,7 +134,7 @@ export default function PaintEditor({
                     max="360"
                     step="1"
                     value={gradient.rotation}
-                    aria-label={`Угол градиента: ${title}`}
+                    aria-label={t('Угол градиента: {0}', title)}
                     onChange={(event) =>
                       onChange({...value, gradient: {...gradient, rotation: Number(event.target.value)}})
                     }
@@ -151,7 +152,7 @@ export default function PaintEditor({
       )}
       {editing && (
         <ColorPicker
-          title={`${title}${gradient ? (editing === 'start' ? ' · цвет 1' : ' · цвет 2') : ''}`}
+          title={`${title}${gradient ? (editing === 'start' ? t(' · цвет 1') : t(' · цвет 2')) : ''}`}
           value={editing === 'end' && gradient ? gradient.color : value.color}
           onClose={() => setEditing(undefined)}
           onApply={(color) =>

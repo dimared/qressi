@@ -2,11 +2,15 @@ import {Capacitor} from '@capacitor/core';
 import {Button} from '@gravity-ui/uikit';
 import {Check, Clock3, Github, Globe, ImagePlus, Info, Plus, ScanLine, X} from 'lucide-react';
 import {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
+import {version} from '../package.json';
 import {makeEntry, mergeEntry} from './data';
 import {EditorScreen, isEditorScreen, separateEditor, type EditorLaunch} from './editorScreen';
+import {t} from './i18n';
+import LanguagePicker from './LanguagePicker';
 import {loadHistory, saveHistory} from './storage';
 import type {CodeFormat, EditorDraft, Entry, Tab} from './types';
 import {useImageDrop} from './useImageDrop';
+import {useLanguage} from './useLanguage';
 
 const AppUpdate = lazy(() => import('./AppUpdate'));
 const Create = lazy(() => import('./Create'));
@@ -23,6 +27,7 @@ type ToastAction = {label: string; onClick: () => void};
 const web = Capacitor.getPlatform() === 'web';
 
 export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
+  useLanguage();
   const homeTab = web ? 'create' : 'scan';
   const initialTab = isEditorScreen ? 'create' : editorLaunch?.tab || homeTab;
   const [tab, setTab] = useState<Tab>(initialTab);
@@ -88,7 +93,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
           await mutation.current.catch(() => {});
           await EditorScreen.close({tab: next, draft: editorDraft.current});
         })()
-          .catch(() => notify('Не удалось закрыть редактор. Попробуйте ещё раз.'))
+          .catch(() => notify(t('Не удалось закрыть редактор. Попробуйте ещё раз.')))
           .finally(() => {
             closingEditor.current = false;
           });
@@ -116,7 +121,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
     },
     [navigate],
   );
-  const invalidDrop = useCallback(() => notify('Перетащите файл изображения с QR-кодом.'), [notify]);
+  const invalidDrop = useCallback(() => notify(t('Перетащите файл изображения с QR-кодом.')), [notify]);
   const clearDroppedImage = useCallback(() => setDroppedImage(undefined), []);
   const draggingImage = useImageDrop(web, openDroppedImage, invalidDrop);
 
@@ -139,7 +144,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
         await refreshHistory();
       } catch {
         storageStatus.current = 'error';
-        notify('Не удалось открыть редактор или обновить историю. Перезапустите приложение.');
+        notify(t('Не удалось открыть редактор или обновить историю. Перезапустите приложение.'));
       } finally {
         requestedEntry.current = undefined;
         openingEditor.current = false;
@@ -160,13 +165,13 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
         setEditing(entry);
         setEditorKey((key) => key + 1);
       }
-      void refreshHistory().catch(() => notify('Не удалось обновить историю. Перезапустите приложение.'));
+      void refreshHistory().catch(() => notify(t('Не удалось обновить историю. Перезапустите приложение.')));
     })
       .then((listener) => {
         if (disposed) void listener.remove();
         else remove = () => listener.remove();
       })
-      .catch(() => notify('Не удалось подготовить повторное открытие редактора.'));
+      .catch(() => notify(t('Не удалось подготовить повторное открытие редактора.')));
     return () => {
       disposed = true;
       void remove?.();
@@ -177,7 +182,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
     void refreshHistory()
       .catch(() => {
         storageStatus.current = 'error';
-        notify('Не удалось прочитать историю. Существующие данные не перезаписаны.');
+        notify(t('Не удалось прочитать историю. Существующие данные не перезаписаны.'));
       })
       .finally(() => setLoaded(true));
     return () => clearTimeout(toastTimer.current);
@@ -190,7 +195,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
         await loading.current;
         // A failed read must never overwrite the user's existing data.
         if (storageStatus.current !== 'ready')
-          throw new Error('История недоступна. Перезапустите приложение.');
+          throw new Error(t('История недоступна. Перезапустите приложение.'));
         const items = transform(entriesRef.current);
         await saveHistory(items);
         entriesRef.current = items;
@@ -218,8 +223,8 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
       });
       if (!removed) return;
       const entry = removed;
-      notify('Код удалён', {
-        label: 'Отменить',
+      notify(t('Код удалён'), {
+        label: t('Отменить'),
         onClick: () => {
           void updateHistory((items) => {
             if (items.some((item) => item.id === entry.id)) return items;
@@ -227,8 +232,8 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
             restored.splice(Math.min(Math.max(index, 0), restored.length), 0, entry);
             return restored.slice(0, 1000);
           })
-            .then(() => notify('Удаление отменено'))
-            .catch(() => notify('Не удалось восстановить код. Попробуйте ещё раз.'));
+            .then(() => notify(t('Удаление отменено')))
+            .catch(() => notify(t('Не удалось восстановить код. Попробуйте ещё раз.')));
         },
       });
     },
@@ -240,11 +245,16 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
       if (save) {
         try {
           await add(entry);
-          notify('Код сохранён в историю');
+          notify(t('Код сохранён в историю'));
         } catch (error) {
-          notify(`Код прочитан, но не сохранён: ${error instanceof Error ? error.message : 'ошибка записи'}`);
+          notify(
+            t(
+              'Код прочитан, но не сохранён: {0}',
+              t(error instanceof Error ? error.message : 'ошибка записи'),
+            ),
+          );
         }
-      } else notify('Код прочитан без сохранения');
+      } else notify(t('Код прочитан без сохранения'));
       setSelected(entry);
     },
     [add, notify],
@@ -294,14 +304,14 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
             e.preventDefault();
             navigate(homeTab);
           }}
-          aria-label="QRessi — главная"
+          aria-label={t('QRessi — главная')}
         >
           <img src={`${import.meta.env.BASE_URL}icon-192.png`} width="38" height="38" alt="" />
           <span>
             QR<span className="brand-light">essi</span>
           </span>
         </a>
-        <nav className="desktop-nav" aria-label="Основная навигация">
+        <nav className="desktop-nav" aria-label={t('Основная навигация')}>
           {TABS.map(({id, title, icon: Icon}) => (
             <button
               key={id}
@@ -310,23 +320,24 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
               aria-current={tab === id ? 'page' : undefined}
             >
               <Icon size={17} />
-              {title}
+              {t(title)}
             </button>
           ))}
         </nav>
         <div className="header-actions">
+          <LanguagePicker notify={notify} />
           <Button
             view="flat"
             size="l"
             href={web ? 'https://github.com/dimared/qressi' : 'https://dimared.github.io/qressi/'}
             target={web ? '_blank' : undefined}
             rel={web ? 'noopener noreferrer' : undefined}
-            aria-label={web ? 'QRessi на GitHub' : 'Открыть сайт QRessi'}
-            title={web ? 'QRessi на GitHub' : 'Открыть сайт QRessi'}
+            aria-label={web ? t('QRessi на GitHub') : t('Открыть сайт QRessi')}
+            title={web ? t('QRessi на GitHub') : t('Открыть сайт QRessi')}
           >
             {web ? <Github size={20} /> : <Globe size={20} />}
           </Button>
-          <Button view="flat" size="l" aria-label="О приложении" onClick={() => setAbout(true)}>
+          <Button view="flat" size="l" aria-label={t('О приложении')} onClick={() => setAbout(true)}>
             <Info size={20} />
           </Button>
         </div>
@@ -336,7 +347,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
           fallback={
             <div className="page-loading">
               <span className="loading-dot" />
-              Один момент…
+              {t('Один момент…')}
             </div>
           }
         >
@@ -377,7 +388,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
           </div>
         </Suspense>
       </main>
-      <nav className="bottom-nav" aria-label="Навигация">
+      <nav className="bottom-nav" aria-label={t('Навигация')}>
         {TABS.map(({id, title, icon: Icon}) => (
           <button
             key={id}
@@ -388,7 +399,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
             <span>
               <Icon size={22} />
             </span>
-            {title}
+            {t(title)}
           </button>
         ))}
       </nav>
@@ -396,8 +407,8 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
         <div className="image-drop-overlay" aria-hidden="true">
           <div>
             <ImagePlus size={38} />
-            <strong>Отпустите изображение с QR</strong>
-            <span>QRessi прочитает код</span>
+            <strong>{t('Отпустите изображение с QR')}</strong>
+            <span>{t('QRessi прочитает код')}</span>
           </div>
         </div>
       )}
@@ -423,7 +434,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
             }}
             onKeep={async () => {
               await add(current);
-              notify('Сохранено в историю');
+              notify(t('Сохранено в историю'));
             }}
             notify={notify}
           />
@@ -438,35 +449,37 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
             aria-labelledby="about-title"
           >
             <div className="dialog-header">
-              <span className="eyebrow">О ПРИЛОЖЕНИИ</span>
-              <Button view="flat" aria-label="Закрыть" onClick={() => setAbout(false)} autoFocus>
+              <span className="eyebrow">{t('О ПРИЛОЖЕНИИ')}</span>
+              <Button view="flat" aria-label={t('Закрыть')} onClick={() => setAbout(false)} autoFocus>
                 <X />
               </Button>
             </div>
             <img src={`${import.meta.env.BASE_URL}icon-192.png`} width="72" height="72" alt="" />
             <h2 id="about-title">QRessi</h2>
-            <p>Создание QR и сканирование кодов.</p>
+            <p>{t('Создание QR и сканирование кодов.')}</p>
             <ul className="about-features">
               <li>
                 <Check size={17} />
-                Работает без аккаунта и интернета
+                {t('Работает без аккаунта и интернета')}
               </li>
               <li>
                 <Check size={17} />
-                Обрабатывает картинки на устройстве
+                {t('Обрабатывает картинки на устройстве')}
               </li>
               <li>
                 <Check size={17} />
-                Хранит историю только здесь
+                {t('Хранит историю только здесь')}
               </li>
             </ul>
             <p className="hint">
-              Создание QR, сканирование и история доступны офлайн. Для открытия сайтов нужен интернет. В
-              браузере история может исчезнуть при очистке данных сайта — сохраняйте резервную копию.
+              {t(
+                'Создание QR, сканирование и история доступны офлайн. Для открытия сайтов нужен интернет. В браузере история может исчезнуть при очистке данных сайта — сохраняйте резервную копию.',
+              )}
             </p>
             <p className="hint">
-              Android-сканер использует Google ML Kit: изображения обрабатываются на устройстве, SDK может
-              отправлять Google технические метрики.
+              {t(
+                'Android-сканер использует Google ML Kit: изображения обрабатываются на устройстве, SDK может отправлять Google технические метрики.',
+              )}
             </p>
             <Button
               view="outlined"
@@ -475,9 +488,9 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
                 setPrivacy(true);
               }}
             >
-              Конфиденциальность
+              {t('Конфиденциальность')}
             </Button>
-            <div className="about-version">Версия 1.0.3</div>
+            <div className="about-version">{t('Версия {0}', version)}</div>
             {separateEditor && !isEditorScreen && (
               <Button
                 view="flat"
@@ -487,7 +500,7 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
                   setUpdateCheckRequest((request) => request + 1);
                 }}
               >
-                Проверить обновления
+                {t('Проверить обновления')}
               </Button>
             )}
           </section>
@@ -514,13 +527,13 @@ export default function App({editorLaunch}: {editorLaunch?: EditorLaunch}) {
       )}
       {toast && (
         <div className="toast" role="status">
-          <span>{toast}</span>
+          <span>{t(toast)}</span>
           {toastAction && (
             <button className="toast-undo" onClick={toastAction.onClick}>
-              {toastAction.label}
+              {t(toastAction.label)}
             </button>
           )}
-          <button onClick={() => setToast('')} aria-label="Закрыть уведомление">
+          <button onClick={() => setToast('')} aria-label={t('Закрыть уведомление')}>
             <X size={17} />
           </button>
         </div>

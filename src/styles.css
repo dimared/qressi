@@ -98,6 +98,12 @@ input:focus-visible {
   align-items: center;
   gap: 4px;
 }
+.language-picker {
+  flex-shrink: 0;
+}
+.language-picker .g-select-control {
+  font-variant-numeric: tabular-nums;
+}
 .brand {
   display: flex;
   align-items: center;
@@ -1554,6 +1560,9 @@ body.native-scanning .scan-window video {
   }
 }
 @media (max-width: 365px) {
+  .app-header {
+    gap: 8px;
+  }
   .app-shell {
     padding-inline: 14px;
   }
