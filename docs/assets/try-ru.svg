@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="296" height="54" viewBox="0 0 296 54" role="img" aria-label="Попробовать в браузере">
+  <rect x=".5" y=".5" width="295" height="53" rx="14" fill="#efa25e" stroke="#dc8740"/>
+  <g fill="none" stroke="#25170d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(18 0)">
+    <circle cx="12" cy="27" r="10"/>
+    <ellipse cx="12" cy="27" rx="4" ry="10"/>
+    <path d="M2 27h20"/>
+  </g>
+  <text x="148" y="33" text-anchor="middle" fill="#25170d" font-family="Arial, sans-serif" font-size="15.5" font-weight="bold">Попробовать в браузере</text>
+  <path d="M257 33l12-12m-11 0h11v11" fill="none" stroke="#25170d" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

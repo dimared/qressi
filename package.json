@@ -9,6 +9,8 @@
     "build:pages": "tsc --noEmit && vite build --mode pages",
     "android:sync": "tsc --noEmit && vite build --mode native && cap sync android",
     "android:apk": "pnpm android:sync && cd android && ./gradlew assembleDebug",
+    "test": "node --import tsx --test test/*.test.mjs",
+    "coverage": "node --import tsx --test --test-reporter=spec --experimental-test-coverage --test-coverage-include=src/*.ts test/*.test.mjs",
     "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
@@ -34,7 +36,9 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.1.0",
+    "playwright-core": "1.58.2",
     "prettier": "3.6.2",
+    "tsx": "4.21.0",
     "typescript": "^5.9.3",
     "vite": "^7.2.0",
     "vite-plugin-pwa": "^1.1.0"

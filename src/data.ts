@@ -198,3 +198,83 @@ export function validateBackup(value: unknown): Entry[] {
     return entry;
   });
 }
+
+export function buildPayload(kind: ContentKind, values: Record<string, string>) {
+  const raw = values.raw?.trim() || '';
+  switch (kind) {
+    case 'url': {
+      if (!raw) return {data: '', error: ''};
+      try {
+        const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(raw) ? raw : `https://${raw}`);
+        if (!['https:', 'http:'].includes(url.protocol) || !url.hostname) throw new Error();
+        return {data: url.href, error: ''};
+      } catch {
+        return {data: '', error: 'Введите адрес сайта, например example.com'};
+      }
+    }
+    case 'geo': {
+      const latitude = values.latitude?.trim().replace(',', '.') || '';
+      const longitude = values.longitude?.trim().replace(',', '.') || '';
+      if (!latitude || !longitude) return {data: '', error: ''};
+      const lat = Number(latitude),
+        lon = Number(longitude);
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)
+        return {data: '', error: 'Широта: от −90 до 90; долгота: от −180 до 180.'};
+      return {data: `geo:${lat},${lon}`, error: ''};
+    }
+    case 'app': {
+      let packageName = (values.appPackage || '').trim();
+      if (!packageName) return {data: '', error: ''};
+      if (packageName.includes('://')) {
+        try {
+          const url = new URL(packageName);
+          if (url.hostname !== 'play.google.com' || url.pathname !== '/store/apps/details') throw new Error();
+          packageName = url.searchParams.get('id') || '';
+        } catch {
+          return {data: '', error: 'Укажите ссылку Google Play или имя пакета приложения.'};
+        }
+      }
+      if (!/^[a-zA-Z]\w*(?:\.[a-zA-Z]\w*)+$/.test(packageName))
+        return {data: '', error: 'Имя пакета выглядит так: com.example.app'};
+      return {
+        data: `https://play.google.com/store/apps/details?id=${encodeURIComponent(packageName)}`,
+        error: '',
+      };
+    }
+    case 'wifi':
+      return {
+        data: values.ssid
+          ? `WIFI:T:${values.encryption || 'WPA'};S:${escapeWifi(values.ssid)};P:${values.encryption === 'nopass' ? '' : escapeWifi(values.password || '')};;`
+          : '',
+        error: '',
+      };
+    case 'contact':
+      return {
+        data: values.contactName?.trim()
+          ? [
+              'BEGIN:VCARD',
+              'VERSION:3.0',
+              `FN:${escapeVcard(values.contactName.trim())}`,
+              values.contactPhone ? `TEL:${escapeVcard(values.contactPhone)}` : '',
+              values.contactEmail ? `EMAIL:${escapeVcard(values.contactEmail)}` : '',
+              'END:VCARD',
+            ]
+              .filter(Boolean)
+              .join('\r\n')
+          : '',
+        error: '',
+      };
+    case 'email':
+      return {
+        data: raw ? `mailto:${raw}` : '',
+        error: raw && !/^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(raw) ? 'Проверьте адрес электронной почты' : '',
+      };
+    case 'phone':
+      return {
+        data: raw ? `tel:${raw.replace(/[ ()-]/g, '')}` : '',
+        error: raw && !/^\+?[\d ()-]{3,30}$/.test(raw) ? 'Проверьте номер телефона' : '',
+      };
+    default:
+      return {data: values.raw || '', error: ''};
+  }
+}

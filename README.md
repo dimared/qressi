@@ -1,37 +1,62 @@
-# QRessi
+<p align="center"><img src="public/icon-192.png" width="88" height="88" alt=""></p>
+<h1 align="center">QRessi</h1>
+<p align="center">Create, customize and scan QR codes on Android and the web.<br>Online or offline. No ads. No sign-up.</p>
 
-<img src="public/icon-192.png" alt="QRessi" width="96" height="96" />
+<div align="center">
 
-[![Сборка APK](https://github.com/dimared/qressi/actions/workflows/android.yml/badge.svg?branch=master)](https://github.com/dimared/qressi/actions/workflows/android.yml)
-[![Публикация веб-версии](https://github.com/dimared/qressi/actions/workflows/pages.yml/badge.svg?branch=master)](https://github.com/dimared/qressi/actions/workflows/pages.yml)
-[![Версия релиза](https://img.shields.io/github/v/release/dimared/qressi?label=version)](https://github.com/dimared/qressi/releases/latest)
-[![Дата релиза](https://img.shields.io/github/release-date/dimared/qressi?display_date=published_at)](https://github.com/dimared/qressi/releases/latest)
-[![Лицензия MIT](https://img.shields.io/github/license/dimared/qressi)](LICENSE)
+[![Android](https://img.shields.io/github/actions/workflow/status/dimared/qressi/android.yml?branch=master&style=flat&label=android&labelColor=30343b)](https://github.com/dimared/qressi/actions/workflows/android.yml)
+[![Web](https://img.shields.io/github/actions/workflow/status/dimared/qressi/pages.yml?branch=master&style=flat&label=web&labelColor=30343b)](https://github.com/dimared/qressi/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/dimared/qressi?style=flat&labelColor=30343b&color=b85b21)](https://github.com/dimared/qressi/releases/latest)
+[![License](https://img.shields.io/badge/license-MIT-476787?style=flat&labelColor=30343b)](LICENSE)
 
-[![Открыть веб-версию](https://img.shields.io/badge/Открыть_веб--версию-2563eb)](https://dimared.github.io/qressi/)
-[![Скачать APK](https://img.shields.io/badge/Скачать_APK-15803d)](https://github.com/dimared/qressi/releases/latest/download/QRessi.apk)
+English · [Русский](README_ru.md)
 
-Сканер и редактор QR-кодов для Android с веб-версией. React, TypeScript, Gravity UI, Capacitor и AI. Без аккаунта и собственного сервера.
+<a href="https://dimared.github.io/qressi/"><img src="docs/assets/try.svg" width="296" alt="Try it online"></a>
 
-AI помогал при разработке кода и иконки.
+**[Download for Android (.apk)](https://github.com/dimared/qressi/releases/latest/download/QRessi.apk)**
 
-## Возможности
+</div>
 
-- Создание QR с текстом, ссылкой, Wi-Fi, контактом, адресом почты, телефоном, координатами или ссылкой на приложение Google Play.
-- Квадратные, мягкие и точечные модули; выбор цвета через HEX, RGB, HSL; градиенты и прозрачный фон.
-- Картинка или короткий текст в центре и проверка читаемости перед экспортом.
-- Экспорт PNG и SVG; на Android PNG можно сохранить прямо в галерею или поделиться им.
-- Сканирование с камеры Android с приближением, фонариком и вибрацией, а также распознавание выбранного изображения.
-- Локальная история, удаление свайпом с отменой, экспорт и импорт резервной копии JSON.
-- На Android — геолокация, буфер обмена и выбор установленного приложения с иконками.
+<p align="center">
+  <img src="docs/assets/create.png" width="31%" alt="Create a link QR code">
+  <img src="docs/assets/style.png" width="31%" alt="Customize colors and add a logo">
+  <img src="docs/assets/history.png" width="31%" alt="Browse saved codes">
+</p>
 
-Android-сканер распознаёт QR, Aztec, Data Matrix, PDF417, Codabar, Code 39/93/128, EAN-8/13, ITF, UPC-A/E. Создание доступно для QR. Анимированные QR пока не реализованы.
+## Features
 
-Веб-версия открывается на экране создания QR. Чтобы прочитать код, перетащите изображение на любую вкладку или выберите файл на экране сканера. История хранится в текущем браузере. Нативные функции Android в веб-версии недоступны. iOS-проект пока не добавлен.
+- **Create** QR codes for links, text, Wi-Fi, contacts, email, phone numbers, coordinates and Google Play apps.
+- **Customize** shapes, gradients and backgrounds. Add a logo or a short caption in the center.
+- **Export** PNG or SVG files. QRessi checks that it can read the code before export.
+- **Scan** with your camera or from an image. Tap a scanned URL to open it.
+- **History** lets you search, mark favorites and back up your codes as JSON.
 
-## Запуск веб-версии
+## Web and Android
 
-Нужны Node.js 22.12+ (для CI используется Node.js 24) и pnpm 11.25.0.
+**Web.** [Open QRessi](https://dimared.github.io/qressi/) and drop a QR image anywhere on the page. After the first online visit finishes caching the app, you can reopen it offline in the same browser. The interface is in Russian.
+
+**Android 7.0+.** [Download the APK](https://github.com/dimared/qressi/releases/latest/download/QRessi.apk) and open it to install. You can scan barcodes, save PNGs to the gallery and share them directly from the app.
+
+<details>
+<summary>Supported scan formats on Android</summary>
+
+QR Code, Aztec, Data Matrix, PDF417, Codabar, Code 39/93/128, EAN-8/13, ITF and UPC-A/E. The generator creates QR codes only.
+
+</details>
+
+### Open QRessi on your phone
+
+Scan this code to open the web app. We made it with QRessi.
+
+<p align="center"><a href="https://dimared.github.io/qressi/"><img src="docs/assets/qressi.png" width="205" alt="QRessi · https://dimared.github.io/qressi/"></a></p>
+
+## Privacy
+
+QRessi processes images on your device. History and JSON backups are unencrypted and may contain Wi-Fi passwords or contact details. Clearing site data deletes browser history for QRessi. The Android scanner uses Google ML Kit, which may send technical metrics. [Privacy policy (Russian)](public/PRIVACY.md)
+
+## Development
+
+Use Node.js 24 and pnpm 11.25.0.
 
 ```sh
 npm install --global pnpm@11.25.0
@@ -39,57 +64,6 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Production-сборка: `pnpm build`. Результат находится в `dist/`; проверить его можно через `pnpm preview`.
+Run `pnpm test` with Google Chrome installed or `pnpm coverage` for unit coverage. See the [development guide](docs/development.md) for Android builds, tests and GitHub Pages.
 
-## Android
-
-Нужны Android Studio, JDK 21, Android SDK Platform 36 и Build Tools 36.0.0. Минимальная версия устройства — Android 7.0 (API 24). Gradle Wrapper и конфигурация проекта уже включены: устанавливать или настраивать Gradle вручную не требуется.
-
-1. Установите зависимости командой выше.
-2. Выполните `pnpm android:sync`.
-3. В Android Studio откройте папку `android/` и дождитесь синхронизации Gradle. Если IDE предложит использовать её стандартный Android SDK, согласитесь. Локальный `android/local.properties` не хранится в Git.
-4. В Device Manager создайте/запустите эмулятор или подключите устройство с USB debugging. Выберите конфигурацию `app` и нажмите Run.
-
-Для сборки из терминала с JDK 21 и `ANDROID_HOME`, указывающим на установленный SDK:
-
-```sh
-pnpm android:apk
-```
-
-APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Android application ID: `app.qressi.mobile`.
-
-GitHub Actions также собирает debug APK при push в `master`; файл доступен в артефактах workflow **Build Android APK** в течение 7 дней.
-
-Android-приложение проверяет GitHub Releases не чаще раза в сутки и предлагает скачать новую версию. Ручная проверка доступна в «О приложении». После скачивания Android показывает системное подтверждение установки. Для обновления поверх установленной версии APK должен иметь ту же подпись. Релизные APK публикуются под именем `QRessi.apk` с тегом вида `v1.0.2`.
-
-Debug-ключ создаётся Android-инструментами локально. Production-ключ, пароли подписи и сертификаты не входят в репозиторий. Для публикации в магазине настройте release-подпись локально в Android Studio.
-
-## GitHub Pages
-
-В Settings → Pages → Build and deployment выберите **GitHub Actions**. Workflow `.github/workflows/pages.yml` собирает веб-версию при push в `main`/`master` или ручном запуске; персональные токены не нужны. Адрес для этого репозитория: `https://dimared.github.io/qressi/` после успешной публикации.
-
-Локальная проверка такой сборки:
-
-```sh
-pnpm build:pages
-```
-
-Префикс по умолчанию `/qressi/`; для другого пути задайте переменную `PAGES_BASE`. Папки `dist/` и `dist-native/` генерируются и не коммитятся.
-
-## Данные и конфиденциальность
-
-История и черновики остаются на устройстве. Картинки обрабатываются локально. История и JSON-копии не шифруются приложением: в них могут быть Wi-Fi-пароли, контакты и другие данные из QR. В браузере очистка данных сайта удалит историю.
-
-Android-сканер использует Google ML Kit. По документации Google изображения и результаты распознавания не отправляются на их серверы, но SDK может передавать технические метрики и получать обновления. Подробности — [политика конфиденциальности](public/PRIVACY.md).
-
-## Структура и разработка
-
-| Каталог    | Содержимое                                                |
-| ---------- | --------------------------------------------------------- |
-| `src/`     | интерфейс, создание QR, история, браузерное распознавание |
-| `android/` | Gradle-проект, Activity и нативные плагины                |
-| `public/`  | иконки и сведения о конфиденциальности                    |
-
-Камера и редактор на Android используют отдельные WebView: это обходит проблему отрисовки цветовых полей в некоторых эмуляторах. Экраны сохраняются при переключении. Не следует глобально переводить WebView камеры в software rendering.
-
-Иконки уже включены в Git и не требуют генерации при обычной сборке. Исходное фото собаки в репозиторий не включено; иконка — сгенерированная стилизация эрдельтерьера. Название вдохновлено Рэсси из «Приключений Электроника»; проект не связан с правообладателями фильма.
+The name comes from Ressi, the Airedale terrier in *The Adventures of the Elektronik*. AI helped create the code and the dog icon. This project is independent of the film’s rights holders.

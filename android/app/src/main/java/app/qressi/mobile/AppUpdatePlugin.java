@@ -40,7 +40,6 @@ import java.util.HashSet;
 import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.regex.Pattern;
 
 @CapacitorPlugin(name = "AppUpdate")
 public class AppUpdatePlugin extends Plugin {
@@ -48,7 +47,6 @@ public class AppUpdatePlugin extends Plugin {
     private static final String RELEASE_URL = "https://github.com/dimared/qressi/releases/download/";
     private static final long CHECK_INTERVAL = 24 * 60 * 60 * 1000L;
     private static final long MAX_APK_SIZE = 200 * 1024 * 1024L;
-    private static final Pattern VERSION = Pattern.compile("v?(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})\\.(0|[1-9][0-9]{0,8})");
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
     private volatile boolean openingInstaller;
 
@@ -234,7 +232,7 @@ public class AppUpdatePlugin extends Plugin {
 
     private void cleanupApks() throws Exception {
         final JSONObject release = savedRelease();
-        final boolean keepDownload = release != null && newer(release.getString("version"), installedPackage().versionName);
+        final boolean keepDownload = release != null && ReleaseVersion.newer(release.getString("version"), installedPackage().versionName);
         if (!keepDownload) {
             clearDownload();
             preferences().edit().remove("release").apply();
@@ -252,7 +250,7 @@ public class AppUpdatePlugin extends Plugin {
 
     private JSObject snapshot() throws Exception {
         final JSONObject release = savedRelease();
-        if (release == null || !newer(release.getString("version"), installedPackage().versionName)) {
+        if (release == null || !ReleaseVersion.newer(release.getString("version"), installedPackage().versionName)) {
             clearDownload();
             preferences().edit().remove("release").apply();
             return state("idle", null);
@@ -306,9 +304,9 @@ public class AppUpdatePlugin extends Plugin {
             }
             final JSONObject result = new JSONObject(body.toString(StandardCharsets.UTF_8.name()));
             final String tag = result.optString("tag_name");
-            if (result.optBoolean("draft") || result.optBoolean("prerelease") || !VERSION.matcher(tag).matches()) return null;
+            if (result.optBoolean("draft") || result.optBoolean("prerelease") || !ReleaseVersion.valid(tag)) return null;
             final String version = tag.startsWith("v") ? tag.substring(1) : tag;
-            if (!newer(version, installedPackage().versionName)) return null;
+            if (!ReleaseVersion.newer(version, installedPackage().versionName)) return null;
             final JSONArray assets = result.getJSONArray("assets");
             for (int index = 0; index < assets.length(); index++) {
                 final JSONObject asset = assets.getJSONObject(index);
@@ -324,18 +322,6 @@ public class AppUpdatePlugin extends Plugin {
         } finally {
             connection.disconnect();
         }
-    }
-
-    private boolean newer(final String candidate, final String current) {
-        if (current == null || !VERSION.matcher(candidate).matches() || !VERSION.matcher(current).matches()) return false;
-        final String[] next = candidate.replaceFirst("^v", "").split("\\.");
-        final String[] installed = current.replaceFirst("^v", "").split("\\.");
-        for (int index = 0; index < 3; index++) {
-            final long a = Long.parseLong(next[index]);
-            final long b = Long.parseLong(installed[index]);
-            if (a != b) return a > b;
-        }
-        return false;
     }
 
     @SuppressWarnings("deprecation")

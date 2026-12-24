@@ -159,8 +159,14 @@ export default function Detail({
           </p>
         )}
         <QrPreview data={entry.data} style={entry.style} onError={setQrError} />
-        <pre className="result-data" tabIndex={0}>
-          {entry.data}
+        <pre className="result-data" tabIndex={safeUrl ? undefined : 0}>
+          {safeUrl ? (
+            <a href={safeUrl} target="_blank" rel="noopener noreferrer">
+              {entry.data}
+            </a>
+          ) : (
+            entry.data
+          )}
         </pre>
         <div className="detail-primary">
           <Button

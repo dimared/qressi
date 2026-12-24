@@ -970,6 +970,12 @@ input[type='color'] {
   color: var(--text);
   user-select: text;
 }
+.result-data a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  user-select: text;
+}
 .detail-primary {
   display: flex;
   flex-direction: column;
