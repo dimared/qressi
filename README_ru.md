@@ -1,6 +1,6 @@
 <p align="center"><img src="public/icon-192.png" width="88" height="88" alt=""></p>
 <h1 align="center">QRessi</h1>
-<p align="center">Создавайте, оформляйте и сканируйте QR-коды на Android и в браузере.<br>Онлайн и офлайн. Без рекламы и регистрации.</p>
+<p align="center">Создавайте, оформляйте и сканируйте QR-коды на Android и в браузере.<br>Онлайн и офлайн. Без рекламы.</p>
 
 <div align="center">
 

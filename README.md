@@ -1,6 +1,6 @@
 <p align="center"><img src="public/icon-192.png" width="88" height="88" alt=""></p>
 <h1 align="center">QRessi</h1>
-<p align="center">Create, customize and scan QR codes on Android and the web.<br>Online or offline. No ads. No sign-up.</p>
+<p align="center">Create, customize and scan QR codes on Android and the web.<br>Online or offline. No ads.</p>
 
 <div align="center">
 
